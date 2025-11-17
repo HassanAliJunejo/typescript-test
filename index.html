@@ -3,18 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TypeScript Quiz System</title>
+    <title>🎯 TypeScript Quiz System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        /* BASE STYLES & RESET */
+        /* --- BASE STYLES & RESET --- */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --secondary-color: #6c757d; /* Gray */
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --bg-gradient: linear-gradient(135deg, #007bff 0%, #00c6ff 100%);
+            --container-bg: #ffffff;
+            --shadow-light: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --border-radius: 15px;
+        }
+
         body {
-            font-family: 'Poppins', sans-serif; /* Font change */
-            background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%); /* Refined gradient */
+            font-family: 'Montserrat', sans-serif; 
+            background: var(--bg-gradient); 
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -24,25 +36,20 @@
         }
 
         .container {
-            background: #ffffff;
-            border-radius: 25px; /* Softer rounding */
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            background: var(--container-bg);
+            border-radius: var(--border-radius); 
+            box-shadow: var(--shadow-light);
             padding: 30px;
-            max-width: 650px;
+            max-width: 600px;
             width: 100%;
-            animation: fadeIn 0.5s ease-out;
-            transition: max-width 0.3s ease;
+            transition: max-width 0.4s ease, transform 0.3s ease;
+            transform: scale(1);
         }
 
         /* Admin Panel Styles for wider view */
         .container.admin-panel {
-            max-width: 1300px;
+            max-width: 1200px;
             padding: 40px;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         /* TYPOGRAPHY & HEADER */
@@ -52,7 +59,7 @@
         }
 
         .header h1 {
-            color: #4e54c8;
+            color: var(--primary-color);
             font-size: 2.2em;
             font-weight: 700;
             margin-bottom: 5px;
@@ -65,30 +72,31 @@
 
         /* INPUTS AND BUTTONS */
         .input-group {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         .input-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             color: #444;
             font-weight: 600;
+            font-size: 0.9em;
         }
 
         .input-group input {
             width: 100%;
-            padding: 14px 18px;
-            border: 1px solid #ddd;
-            border-radius: 12px;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
             font-size: 16px;
             transition: all 0.3s;
-            background: #f8f8f8;
+            background: #f8f9fa;
         }
 
         .input-group input:focus {
             outline: none;
-            border-color: #4e54c8;
-            box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.1);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
             background: white;
         }
 
@@ -96,9 +104,9 @@
             width: 100%;
             padding: 14px;
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             font-size: 17px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.3s;
             display: flex;
@@ -109,25 +117,28 @@
         }
 
         .btn-primary {
-            background: #4e54c8;
+            background: var(--primary-color);
             color: white;
-            box-shadow: 0 5px 15px rgba(78, 84, 200, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+            margin-bottom: 10px;
         }
 
         .btn-primary:hover:not(:disabled) {
-            background: #4046b0;
-            transform: translateY(-2px);
+            background: #0056b3;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.5);
         }
 
         .btn-secondary {
-            background: #6c757d;
+            background: var(--secondary-color);
             color: white;
-            margin-top: 10px;
             box-shadow: none;
+            margin-top: 0; 
         }
 
-        .btn-secondary:hover {
+        .btn-secondary:hover:not(:disabled) {
             background: #5a6268;
+            transform: translateY(-1px);
         }
 
         .btn:disabled {
@@ -139,7 +150,7 @@
         
         /* ERROR MESSAGE */
         .error-message {
-            color: #dc3545;
+            color: var(--danger-color);
             background: #f8d7da;
             border: 1px solid #f5c6cb;
             padding: 12px;
@@ -152,32 +163,34 @@
         /* QUIZ PROGRESS & TIMER */
         .progress-section {
             margin-bottom: 30px;
-            padding: 10px;
-            background: #f0f3ff;
+            padding: 15px;
+            background: #f1f7ff;
             border-radius: 15px;
+            border: 1px solid #cce5ff;
         }
 
         .progress-info {
             display: flex;
             justify-content: space-between;
-            flex-wrap: wrap; /* Responsive wrap */
+            align-items: center;
+            flex-wrap: wrap; 
             margin-bottom: 10px;
-            color: #4e54c8;
-            font-size: 14px;
+            color: var(--primary-color);
+            font-size: 0.9em;
             font-weight: 600;
         }
 
         .progress-bar {
             width: 100%;
-            height: 10px;
+            height: 12px;
             background: #e9ecef;
-            border-radius: 10px;
+            border-radius: 12px;
             overflow: hidden;
         }
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #4e54c8, #8f94fb);
+            background: var(--bg-gradient);
             transition: width 0.5s ease;
         }
         
@@ -187,61 +200,63 @@
         }
 
         .question-text {
-            font-size: 1.4em;
+            font-size: 1.5em;
             color: #1e1e1e;
-            margin-bottom: 20px;
-            font-weight: 600;
-            line-height: 1.5;
+            margin-bottom: 25px;
+            font-weight: 700;
+            line-height: 1.4;
         }
 
         .options {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
+            display: grid;
+            gap: 12px;
         }
 
         .option {
             padding: 15px 20px;
-            border: 2px solid #e0e0e0;
-            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s;
             display: flex;
             align-items: center;
             gap: 15px;
             background: white;
+            font-weight: 600;
         }
 
-        .option:hover {
-            border-color: #8f94fb;
-            background: #f9f9ff;
+        .option:hover:not(.selected) {
+            border-color: #a4c2ff;
+            background: #f9fbfd;
+            transform: translateY(-1px);
         }
 
         .option.selected {
-            border-color: #4e54c8;
-            background: #f0f3ff;
-            box-shadow: 0 4px 10px rgba(78, 84, 200, 0.1);
+            border-color: var(--primary-color);
+            background: #e6f0ff;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.1);
         }
 
         .radio {
-            min-width: 24px;
-            height: 24px;
+            min-width: 20px;
+            height: 20px;
             border: 2px solid #ccc;
             border-radius: 50%;
             position: relative;
-            transition: border-color 0.3s;
+            transition: all 0.2s;
         }
 
         .option.selected .radio {
-            border-color: #4e54c8;
+            border-color: var(--primary-color);
+            background: var(--primary-color);
         }
 
         .option.selected .radio::after {
             content: '';
             position: absolute;
-            width: 12px;
-            height: 12px;
-            background: #4e54c8;
+            width: 8px;
+            height: 8px;
+            background: white;
             border-radius: 50%;
             top: 50%;
             left: 50%;
@@ -257,26 +272,20 @@
             width: 100px;
             height: 100px;
             margin: 0 auto 30px;
-            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            background: var(--bg-gradient);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 50px;
             color: white;
-            box-shadow: 0 10px 20px rgba(78, 84, 200, 0.4);
+            box-shadow: 0 10px 20px rgba(0, 123, 255, 0.4);
         }
 
         .success-screen h2 {
-            color: #4e54c8;
+            color: var(--success-color);
             font-size: 2.2em;
             margin-bottom: 10px;
-        }
-
-        .success-screen p {
-            color: #666;
-            font-size: 1.1em;
-            margin-bottom: 30px;
         }
 
         /* ADMIN PANEL STYLES */
@@ -285,113 +294,131 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #e0e0e0;
-            flex-wrap: wrap; /* Responsive wrap */
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap; 
         }
         
         .admin-header h1 {
-            font-size: 2em;
+            font-size: 1.8em;
+            color: var(--primary-color);
             margin-bottom: 10px;
+        }
+
+        .admin-content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
         }
 
         .submission-card {
             border: 1px solid #e0e0e0;
-            border-left: 5px solid #4e54c8; /* Highlight bar */
+            border-left: 6px solid var(--primary-color); 
             border-radius: 12px;
             padding: 20px;
-            margin-bottom: 20px;
             background: #fdfdff;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .submission-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
         }
 
         .submission-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 15px;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 10px;
         }
 
         .student-name {
-            font-size: 1.4em;
+            font-size: 1.3em;
             font-weight: 700;
-            color: #4e54c8;
+            color: #333;
         }
 
         .timestamp {
             color: #999;
-            font-size: 0.9em;
+            font-size: 0.85em;
+            margin-top: 5px;
         }
 
         .score {
             text-align: right;
+            min-width: 80px;
         }
 
         .score-number {
-            font-size: 2.5em;
+            font-size: 2em;
             font-weight: bold;
-            color: #28a745; /* Success color for score */
+            color: var(--success-color); 
         }
 
         .score-label {
             color: #666;
-            font-size: 0.9em;
+            font-size: 0.8em;
+            font-weight: 600;
         }
 
         .answer-details {
             margin-top: 20px;
-            padding-top: 20px;
+            padding-top: 15px;
             border-top: 1px dashed #e0e0e0;
         }
 
         .answer-item {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
+            padding: 10px;
+            border-radius: 8px;
             margin-bottom: 10px;
-            border-left: 3px solid #ccc;
+            border-left: 4px solid;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
         .answer-question {
             font-weight: 600;
             color: #333;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
+            font-size: 0.9em;
         }
 
         .answer-info {
             display: flex;
             gap: 20px;
-            font-size: 0.95em;
+            font-size: 0.85em;
             flex-wrap: wrap;
         }
 
         .correct {
-            color: #28a745;
+            color: var(--success-color);
             font-weight: 600;
         }
 
         .incorrect {
-            color: #dc3545;
+            color: var(--danger-color);
             font-weight: 600;
         }
 
         .toggle-details {
-            background: #4e54c8;
+            background: var(--primary-color);
             color: white;
-            padding: 8px 15px;
+            padding: 10px 15px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: 500;
-            margin-top: 10px;
-            display: block; /* Make it full width on small screens */
+            font-weight: 600;
+            margin-top: 15px;
+            display: block;
             width: 100%;
+            transition: background 0.2s, transform 0.2s;
         }
 
         .toggle-details:hover {
-            background: #4046b0;
+            background: #0056b3;
         }
 
         .hidden {
@@ -403,28 +430,30 @@
             padding: 60px 20px;
             color: #999;
             background: #f9f9f9;
-            border-radius: 15px;
+            border-radius: var(--border-radius);
+            border: 1px dashed #ccc;
         }
         
-        /* MOBILE RESPONSIVENESS */
+        /* --- MOBILE RESPONSIVENESS (Max Width 768px) --- */
         @media (max-width: 768px) {
             .container {
                 padding: 20px;
                 margin: 10px;
-                border-radius: 20px;
+                border-radius: 12px;
             }
 
             .header h1 {
                 font-size: 1.8em;
             }
 
-            .btn {
-                padding: 12px;
-                font-size: 16px;
+            .question-text {
+                font-size: 1.3em;
             }
             
-            .question-text {
-                font-size: 1.2em;
+            .progress-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
             }
 
             /* Admin Panel Adjustments for Mobile */
@@ -442,6 +471,10 @@
                 margin-top: 15px !important;
             }
 
+            .admin-content-grid {
+                grid-template-columns: 1fr; /* Single column on mobile */
+            }
+
             .submission-header {
                 flex-direction: column;
                 align-items: flex-start;
@@ -450,10 +483,6 @@
             .score {
                 text-align: left;
                 margin-top: 10px;
-            }
-            
-            .score-number {
-                font-size: 2em;
             }
         }
         
@@ -507,17 +536,15 @@
                 correct: "interface"
             },
             {
-                // NAYA ASAN QUESTION - ID: 7 (Loop Introduction)
                 id: 7,
-                question: "Kis structure ka upyog code ke ek block ko baar-baar chalane ke liye kiya jata hai?",
+                question: "Kis structure ka intemaal code ke ek block ko baar-baar chalane ke liye kiya jata hai?",
                 options: ["Conditionals (If/Else)", "Function", "Loop", "Variable"],
                 correct: "Loop"
             },
             {
-                // NAYA ASAN QUESTION - ID: 8 (For Loop Use)
                 id: 8,
                 question: "`for` loop ka sabse zyada use kab kiya jata hai?",
-                options: ["Jab condition pata na ho", "Jab code sirf ek baar chalana ho", "Jab iterations ki sankhya **pehle se pata** ho", "Jab koi error aaye"],
+                options: ["Jab condition pata na ho", "Jab code sirf ek baar chalana ho", "Jab iterations ki taadad **pehle se pata** ho", "Jab koi error aaye"],
                 correct: "Jab iterations ki sankhya **pehle se pata** ho"
             },
             {
@@ -533,10 +560,11 @@
                 correct: "Named constants ka collection"
             },
             {
+                // ID 11: Syntax Error Question Added
                 id: 11,
-                question: "TypeScript mein 'readonly' keyword ka kya kaam hai?",
-                options: ["Variable ko read-only banata hai", "File ko read karta hai", "Data display karta hai", "Kuch nahi"],
-                correct: "Variable ko read-only banata hai"
+                question: "Diye gaye code mein **Syntax Error** kya hai? `let num: number = 10`",
+                options: ["`let` keyword", "Variable name `num`", "Semicolon missing at end", "Koi error nahi hai"],
+                correct: "Koi error nahi hai"
             },
             {
                 id: 12,
@@ -575,7 +603,7 @@
             timerId: null,
             timeRemaining: 120,
             isAdminLoggedIn: false,
-            adminLoginError: '' // Login error message ke liye
+            adminLoginError: ''
         };
 
         // Storage functions (Using localStorage)
@@ -622,7 +650,7 @@
             if (timerEl) {
                 const minutes = Math.floor(state.timeRemaining / 60);
                 const seconds = state.timeRemaining % 60;
-                timerEl.textContent = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                timerEl.textContent = `⏱️ ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
             }
         }
 
@@ -637,7 +665,7 @@
 
                 if (state.timeRemaining <= 0) {
                     clearTimer();
-                    submitAnswer(); 
+                    submitAnswer(); // Automatically submit on timeout
                 }
             }, 1000); 
         }
@@ -665,7 +693,7 @@
             } else if (state.mode === 'student') {
                 app.innerHTML = renderSuccess();
             } else if (state.mode === 'admin-login') {
-                app.innerHTML = renderAdminLogin(); // NAYA: Login Interface Render Karein
+                app.innerHTML = renderAdminLogin(); 
             } else if (state.mode === 'admin') {
                 app.innerHTML = renderAdmin();
             }
@@ -676,7 +704,7 @@
         function renderHome() {
             return `
                 <div class="header">
-                    <h1>📚 TypeScript Quiz</h1>
+                    <h1>📚 TypeScript Quiz System</h1>
                     <p>Apna naam daal kar test shuru karein</p>
                 </div>
                 <div class="input-group">
@@ -684,10 +712,10 @@
                     <input type="text" id="studentName" placeholder="Apna naam likhen..." value="${state.studentName}">
                 </div>
                 <button class="btn btn-primary" id="startBtn" ${!state.studentName ? 'disabled' : ''}>
-                    👤 TEST SHURU KAREIN
+                    🚀 TEST SHURU KAREIN
                 </button>
                 <button class="btn btn-secondary" id="adminBtn">
-                    📋 ADMIN PANEL
+                    🧑‍💻 ADMIN PANEL
                 </button>
             `;
         }
@@ -699,7 +727,7 @@
                     <h1>🔒 Admin Login</h1>
                     <p>Student Results dekhne ke liye login karein</p>
                 </div>
-                ${state.adminLoginError ? `<div class="error-message">${state.adminLoginError}</div>` : ''}
+                ${state.adminLoginError ? `<div class="error-message">⚠️ ${state.adminLoginError}</div>` : ''}
                 <form id="adminLoginForm">
                     <div class="input-group">
                         <label for="adminUsername">Username</label>
@@ -710,10 +738,10 @@
                         <input type="password" id="adminPassword" name="adminPassword" placeholder="Password daalein" required>
                     </div>
                     <button type="submit" class="btn btn-primary">
-                        🔑 LOGIN
+                        🔑 LOGIN TO ADMIN
                     </button>
                     <button type="button" class="btn btn-secondary" id="backToHomeBtn">
-                        🏠 HOME PAGE
+                        🏠 BACK TO HOME
                     </button>
                 </form>
             `;
@@ -726,9 +754,9 @@
             return `
                 <div class="progress-section">
                     <div class="progress-info">
-                        <span>Student: ${state.studentName}</span>
-                        <span id="timerDisplay">Time Left: 2:00</span>
-                        <span>Question ${state.currentQuestion + 1} / ${questions.length}</span>
+                        <span>👤 ${state.studentName}</span>
+                        <span id="timerDisplay">⏱️ 2:00</span>
+                        <span>Q: ${state.currentQuestion + 1} / ${questions.length}</span>
                     </div>
                     <div class="progress-bar">
                         <div class="progress-fill" style="width: ${progress}%"></div>
@@ -754,14 +782,14 @@
         function renderSuccess() {
             return `
                 <div class="success-screen">
-                    <div class="success-icon">✓</div>
+                    <div class="success-icon">🎉</div>
                     <h2>Mubarak Ho!</h2>
-                    <p>Aapka test successfully submit ho gaya hai</p>
-                    <div style="background: #f0f3ff; padding: 30px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #4e54c820;">
-                        <p style="font-weight: 600; color: #4e54c8; margin-bottom: 10px; font-size: 1.1em;">Thank you, ${state.studentName}!</p>
-                        <p style="color: #666;">Aapke results admin check kar ke batayenge</p>
+                    <p style="font-size: 1.1em; color: #444;">Aapka test **successfully submit** ho gaya hai</p>
+                    <div style="background: #f1f7ff; padding: 30px; border-radius: 15px; margin: 30px 0; border: 1px solid #cce5ff;">
+                        <p style="font-weight: 600; color: var(--primary-color); margin-bottom: 10px; font-size: 1.2em;">Thank you, **${state.studentName}**!</p>
+                        <p style="color: #666;">Aapke results admin panel mein record ho chuke hain.</p>
                     </div>
-                    <button class="btn btn-secondary" id="homeBtn">🏠 HOME PAGE</button>
+                    <button class="btn btn-primary" id="homeBtn">🏠 BACK TO HOME PAGE</button>
                 </div>
             `;
         }
@@ -769,45 +797,49 @@
         function renderAdmin() {
             return `
                 <div class="admin-header">
-                    <h1 style="color: #4e54c8;">📊 Admin Panel</h1>
-                    <button class="btn btn-secondary" id="logoutAdminBtn" style="width: auto; margin: 0;">🚪 ADMIN LOGOUT</button>
+                    <h1>📊 Admin Panel - Quiz Submissions</h1>
+                    <button class="btn btn-secondary" id="logoutAdminBtn" style="width: auto; margin: 0;">🚪 LOGOUT</button>
                 </div>
-                <h2 style="color: #333; margin-bottom: 20px;">All Test Submissions (${state.allSubmissions.length})</h2>
+                <h2 style="color: #333; margin-bottom: 20px; font-size: 1.4em;">Total Submissions: ${state.allSubmissions.length}</h2>
                 ${state.allSubmissions.length === 0 ? `
                     <div class="empty-state">
-                        <div style="font-size: 60px; margin-bottom: 20px;">📝</div>
-                        <p>Abhi tak koi test submit nahi hua</p>
+                        <div style="font-size: 60px; margin-bottom: 20px;">😴</div>
+                        <p>Abhi tak koi test submit nahi hua hai.</p>
                     </div>
-                ` : state.allSubmissions.map((submission, idx) => `
-                    <div class="submission-card">
-                        <div class="submission-header">
-                            <div>
-                                <div class="student-name">${submission.studentName}</div>
-                                <div class="timestamp">Submitted: ${new Date(submission.timestamp).toLocaleString('en-GB')}</div>
-                            </div>
-                            <div class="score">
-                                <div class="score-number">${submission.score}/${submission.total}</div>
-                                <div class="score-label">Final Score</div>
-                            </div>
-                        </div>
-                        <button class="toggle-details" onclick="window.toggleDetails(${idx})">View All Answers</button>
-                        <div class="answer-details hidden" id="details-${idx}">
-                            ${submission.answers.map((answer, i) => `
-                                <div class="answer-item" style="border-left-color: ${answer.selected === answer.correct ? '#28a745' : '#dc3545'}">
-                                    <div class="answer-question">Q${i + 1}: ${answer.question}</div>
-                                    <div class="answer-info">
-                                        <span class="${answer.selected === answer.correct ? 'correct' : 'incorrect'}">
-                                            Selected: ${answer.selected || 'N/A (Time Up)'}
-                                        </span>
-                                        ${answer.selected !== answer.correct ? `
-                                            <span class="correct">Correct: ${answer.correct}</span>
-                                        ` : ''}
+                ` : `
+                    <div class="admin-content-grid">
+                        ${state.allSubmissions.map((submission, idx) => `
+                            <div class="submission-card">
+                                <div class="submission-header">
+                                    <div>
+                                        <div class="student-name">${submission.studentName}</div>
+                                        <div class="timestamp">Submitted: ${new Date(submission.timestamp).toLocaleString('en-GB')}</div>
+                                    </div>
+                                    <div class="score">
+                                        <div class="score-number">${submission.score} / ${submission.total}</div>
+                                        <div class="score-label">Final Score</div>
                                     </div>
                                 </div>
-                            `).join('')}
-                        </div>
+                                <button class="toggle-details" id="toggle-btn-${idx}" onclick="window.toggleDetails(${idx})">View All Answers</button>
+                                <div class="answer-details hidden" id="details-${idx}">
+                                    ${submission.answers.map((answer, i) => `
+                                        <div class="answer-item" style="border-left-color: ${answer.selected === answer.correct ? 'var(--success-color)' : 'var(--danger-color)'}">
+                                            <div class="answer-question">Q${i + 1}: ${answer.question}</div>
+                                            <div class="answer-info">
+                                                <span class="${answer.selected === answer.correct ? 'correct' : 'incorrect'}">
+                                                    Selected: **${answer.selected || 'N/A (Time Up)'}**
+                                                </span>
+                                                ${answer.selected !== answer.correct ? `
+                                                    <span class="correct">Correct: **${answer.correct}**</span>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
-                `).join('')}
+                `}
             `;
         }
 
@@ -830,13 +862,13 @@
             if (adminBtn) {
                 adminBtn.addEventListener('click', () => {
                     clearTimer(); 
+                    state.adminLoginError = ''; // Error reset
                     if (state.isAdminLoggedIn) {
                         state.mode = 'admin';
                         loadSubmissions();
                     } else {
                         state.mode = 'admin-login'; 
                     }
-                    state.adminLoginError = ''; 
                     render();
                 });
             }
@@ -869,7 +901,11 @@
             if (studentNameInput) {
                 studentNameInput.addEventListener('input', (e) => {
                     state.studentName = e.target.value.trim();
-                    render();
+                    // Naam dalne par hi button enable ho (DOM ko dobara check karein)
+                    const currentStartBtn = document.getElementById('startBtn');
+                    if (currentStartBtn) {
+                        currentStartBtn.disabled = !state.studentName;
+                    }
                 });
                 studentNameInput.addEventListener('keypress', (e) => {
                     if (e.key === 'Enter' && state.studentName) {
@@ -878,105 +914,137 @@
                 });
             }
 
-            options.forEach(option => {
-                option.addEventListener('click', () => {
-                    state.selectedAnswer = option.dataset.option;
-                    render();
+            // Options Click Handler
+            if (state.mode === 'student' && options.length > 0) {
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        state.selectedAnswer = option.dataset.option;
+                        render();
+                    });
                 });
-            });
+            }
         }
 
         // Admin Login Handler
         function handleAdminLogin(e) {
             e.preventDefault();
-            const usernameInput = document.getElementById('adminUsername').value;
-            const passwordInput = document.getElementById('adminPassword').value;
+            const usernameInput = document.getElementById('adminUsername');
+            const passwordInput = document.getElementById('adminPassword');
 
-            if (usernameInput === ADMIN_USERNAME && passwordInput === ADMIN_PASSWORD) {
+            const username = usernameInput ? usernameInput.value : '';
+            const password = passwordInput ? passwordInput.value : '';
+
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
                 state.isAdminLoggedIn = true;
-                state.mode = 'admin';
                 state.adminLoginError = '';
+                state.mode = 'admin';
                 loadSubmissions();
             } else {
-                state.adminLoginError = 'Incorrect Username or Password. Please try again.';
+                state.adminLoginError = 'Invalid Username or Password!';
+                state.isAdminLoggedIn = false;
+                state.mode = 'admin-login'; 
             }
             render();
         }
 
-        // Yeh function global hona zaroori hai taake HTML (onclick) isko call kar sake
-        window.toggleDetails = function(idx) {
-            const details = document.getElementById(`details-${idx}`);
-            const button = event.target;
-            
-            details.classList.toggle('hidden');
-            
-            if (details.classList.contains('hidden')) {
-                button.textContent = 'View All Answers';
-            } else {
-                button.textContent = 'Hide Answers';
-            }
-        }
 
-        // Main functions
+        // --- Core Logic Functions ---
         function startTest() {
-            if (state.studentName) {
-                state.mode = 'student';
-                state.currentQuestion = 0;
-                state.answers = [];
-                state.selectedAnswer = '';
-                render(); 
-                startTimer(); 
-            }
+            if (!state.studentName) return; 
+
+            // Reset quiz state for the new test
+            state.currentQuestion = 0;
+            state.answers = [];
+            state.selectedAnswer = '';
+            state.mode = 'student';
+            
+            startTimer();
+            render();
         }
 
         function submitAnswer() {
-            if (!state.selectedAnswer && state.timeRemaining > 0) return;
+            const currentQ = questions[state.currentQuestion];
+            if (!currentQ) return; 
 
-            clearTimer(); 
-            
-            const question = questions[state.currentQuestion];
+            // Current answer ko store karein (agar selectedAnswer empty hai toh null store hoga)
             state.answers.push({
-                questionId: question.id,
-                question: question.question,
-                selected: state.selectedAnswer, 
-                correct: question.correct
+                id: currentQ.id,
+                question: currentQ.question,
+                selected: state.selectedAnswer || null,
+                correct: currentQ.correct,
+                isCorrect: state.selectedAnswer === currentQ.correct
             });
 
-            if (state.currentQuestion < questions.length - 1) {
-                state.currentQuestion++;
-                state.selectedAnswer = '';
-                render(); 
-                startTimer(); 
+            // Next question pe jaane ki logic
+            state.currentQuestion++;
+            state.selectedAnswer = ''; 
+
+            if (state.currentQuestion < questions.length) {
+                // Next question render karein
+                render();
             } else {
-                // Test complete
-                const submission = {
-                    studentName: state.studentName,
-                    timestamp: new Date().toISOString(),
-                    answers: state.answers,
-                    score: state.answers.filter(a => a.selected === a.correct).length,
-                    total: questions.length
-                };
-                
-                saveSubmission(submission); 
-                
-                state.currentQuestion++; 
-                
-                render(); 
+                // Quiz khatam ho gaya
+                clearTimer();
+                finishQuiz();
             }
         }
 
+        function finishQuiz() {
+            let score = 0;
+            state.answers.forEach(ans => {
+                if (ans.isCorrect) {
+                    score++;
+                }
+            });
+
+            const submission = {
+                studentName: state.studentName,
+                score: score,
+                total: questions.length,
+                answers: state.answers,
+                timestamp: new Date().toISOString()
+            };
+
+            saveSubmission(submission);
+            state.mode = 'student'; // Stay on success screen
+            render();
+        }
+
         function resetTest() {
-            clearTimer(); 
+            clearTimer();
             state.mode = 'home';
+            state.studentName = '';
             state.currentQuestion = 0;
             state.answers = [];
             state.selectedAnswer = '';
             state.adminLoginError = ''; 
             render();
         }
+        
+        // Global function for Admin Panel toggle - needs to be in window scope to work with onclick
+        window.toggleDetails = function(idx) {
+            const detailsEl = document.getElementById(`details-${idx}`);
+            const toggleBtn = document.getElementById(`toggle-btn-${idx}`);
+            
+            if (detailsEl && toggleBtn) {
+                const isHidden = detailsEl.classList.contains('hidden');
+                if (isHidden) {
+                    detailsEl.classList.remove('hidden');
+                    toggleBtn.textContent = 'Hide All Answers';
+                } else {
+                    detailsEl.classList.add('hidden');
+                    toggleBtn.textContent = 'View All Answers';
+                }
+            }
+        };
 
-        // Initialize
-        render();
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', () => {
+            // First load of submissions for admin panel (if needed later)
+            loadSubmissions();
+            render();
+        });
     </script>
 </body>
 </html>

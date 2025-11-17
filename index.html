@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeScript Quiz System</title>
+    <style>
+        /* BASE STYLES & RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif; /* Font change */
+            background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%); /* Refined gradient */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 25px; /* Softer rounding */
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+            transition: max-width 0.3s ease;
+        }
+
+        /* Admin Panel Styles for wider view */
+        .container.admin-panel {
+            max-width: 1300px;
+            padding: 40px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TYPOGRAPHY & HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #4e54c8;
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1em;
+        }
+
+        /* INPUTS AND BUTTONS */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f8f8;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4e54c8;
+            box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.1);
+            background: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: #4e54c8;
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 84, 200, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #4046b0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-top: 10px;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        
+        /* ERROR MESSAGE */
+        .error-message {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* QUIZ PROGRESS & TIMER */
+        .progress-section {
+            margin-bottom: 30px;
+            padding: 10px;
+            background: #f0f3ff;
+            border-radius: 15px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap; /* Responsive wrap */
+            margin-bottom: 10px;
+            color: #4e54c8;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4e54c8, #8f94fb);
+            transition: width 0.5s ease;
+        }
+        
+        /* QUESTION AND OPTIONS */
+        .question-box {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #1e1e1e;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #8f94fb;
+            background: #f9f9ff;
+        }
+
+        .option.selected {
+            border-color: #4e54c8;
+            background: #f0f3ff;
+            box-shadow: 0 4px 10px rgba(78, 84, 200, 0.1);
+        }
+
+        .radio {
+            min-width: 24px;
+            height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .option.selected .radio {
+            border-color: #4e54c8;
+        }
+
+        .option.selected .radio::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #4e54c8;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* SUCCESS SCREEN */
+        .success-screen {
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(78, 84, 200, 0.4);
+        }
+
+        .success-screen h2 {
+            color: #4e54c8;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .success-screen p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        /* ADMIN PANEL STYLES */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            flex-wrap: wrap; /* Responsive wrap */
+        }
+        
+        .admin-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .submission-card {
+            border: 1px solid #e0e0e0;
+            border-left: 5px solid #4e54c8; /* Highlight bar */
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fdfdff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .submission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .student-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #4e54c8;
+        }
+
+        .timestamp {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .score {
+            text-align: right;
+        }
+
+        .score-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #28a745; /* Success color for score */
+        }
+
+        .score-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .answer-details {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #e0e0e0;
+        }
+
+        .answer-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ccc;
+        }
+
+        .answer-question {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .answer-info {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95em;
+            flex-wrap: wrap;
+        }
+
+        .correct {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .incorrect {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .toggle-details {
+            background: #4e54c8;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 10px;
+            display: block; /* Make it full width on small screens */
+            width: 100%;
+        }
+
+        .toggle-details:hover {
+            background: #4046b0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            background: #f9f9f9;
+            border-radius: 15px;
+        }
+        
+        /* MOBILE RESPONSIVENESS */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .btn {
+                padding: 12px;
+                font-size: 16px;
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+            }
+
+            /* Admin Panel Adjustments for Mobile */
+            .container.admin-panel {
+                padding: 20px;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .admin-header button {
+                width: 100%;
+                margin-top: 15px !important;
+            }
+
+            .submission-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .score {
+                text-align: left;
+                margin-top: 10px;
+            }
+            
+            .score-number {
+                font-size: 2em;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <div id="app" class="container"></div>
+
+    <script>
+        // Global Admin Credentials (Client-side use ke liye)
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD = "admin123";
+
+        // TypeScript ke sawal
+        const questions = [
+            {
+                id: 1,
+                question: "TypeScript ki extension kya hai?",
+                options: [".js", ".ts", ".jsx", ".tsx"],
+                correct: ".ts"
+            },
+            {
+                id: 2,
+                question: "TypeScript kis language ka superset hai?",
+                options: ["Python", "JavaScript", "Java", "C++"],
+                correct: "JavaScript"
+            },
+            {
+                id: 3,
+                question: "TypeScript mein variable ka type declare karne ke liye kya use hota hai?",
+                options: [":", "=", "->", "=>"],
+                correct: ":"
+            },
+            {
+                id: 4,
+                question: "TypeScript code ko JavaScript mein convert karna kya kehlata hai?",
+                options: ["Compilation", "Transpilation", "Interpretation", "Translation"],
+                correct: "Transpilation"
+            },
+            {
+                id: 5,
+                question: "TypeScript mein 'any' type ka matlab kya hai?",
+                options: ["Koi bhi type ho sakta hai", "Sirf number", "Sirf string", "Undefined"],
+                correct: "Koi bhi type ho sakta hai"
+            },
+            {
+                id: 6,
+                question: "Interface define karne ke liye kaun sa keyword use hota hai?",
+                options: ["class", "type", "interface", "struct"],
+                correct: "interface"
+            },
+            {
+                // NAYA ASAN QUESTION - ID: 7 (Loop Introduction)
+                id: 7,
+                question: "Kis structure ka upyog code ke ek block ko baar-baar chalane ke liye kiya jata hai?",
+                options: ["Conditionals (If/Else)", "Function", "Loop", "Variable"],
+                correct: "Loop"
+            },
+            {
+                // NAYA ASAN QUESTION - ID: 8 (For Loop Use)
+                id: 8,
+                question: "`for` loop ka sabse zyada use kab kiya jata hai?",
+                options: ["Jab condition pata na ho", "Jab code sirf ek baar chalana ho", "Jab iterations ki sankhya **pehle se pata** ho", "Jab koi error aaye"],
+                correct: "Jab iterations ki sankhya **pehle se pata** ho"
+            },
+            {
+                id: 9,
+                question: "TypeScript mein function ka return type kahan likha jata hai?",
+                options: ["Function ke naam se pehle", "Parameters ke baad", "Function ke andar", "File ke start mein"],
+                correct: "Parameters ke baad"
+            },
+            {
+                id: 10,
+                question: "Enum kya hota hai TypeScript mein?",
+                options: ["Named constants ka collection", "Ek type ka variable", "Ek function", "Ek class"],
+                correct: "Named constants ka collection"
+            },
+            {
+                id: 11,
+                question: "TypeScript mein 'readonly' keyword ka kya kaam hai?",
+                options: ["Variable ko read-only banata hai", "File ko read karta hai", "Data display karta hai", "Kuch nahi"],
+                correct: "Variable ko read-only banata hai"
+            },
+            {
+                id: 12,
+                question: "Type assertion ke liye kaun sa operator use hota hai?",
+                options: ["as", "is", "typeof", "instanceof"],
+                correct: "as"
+            },
+            {
+                id: 13,
+                question: "TypeScript mein agar koi function kuch return nahi karta, toh uska return type kya hota hai?",
+                options: ["any", "null", "undefined", "void"],
+                correct: "void"
+            },
+            {
+                id: 14,
+                question: "TypeScript mein function ke parameters ka type kab define kiya jaata hai?",
+                options: ["Function call karte waqt", "Parameters ke naam ke baad", "Function body ke andar", "Kabhi nahi"],
+                correct: "Parameters ke naam ke baad"
+            },
+            {
+                id: 15,
+                question: "TypeScript ko install karne ke liye kya command use hota hai?",
+                options: ["npm install typescript", "npm install ts", "npm install type-script", "npm add typescript"],
+                correct: "npm install typescript"
+            }
+        ];
+
+        // State management
+        let state = {
+            mode: 'home', // home, student, admin-login, admin
+            studentName: '',
+            currentQuestion: 0,
+            answers: [],
+            selectedAnswer: '',
+            allSubmissions: [],
+            timerId: null,
+            timeRemaining: 120,
+            isAdminLoggedIn: false,
+            adminLoginError: '' // Login error message ke liye
+        };
+
+        // Storage functions (Using localStorage)
+        function loadSubmissions() {
+            try {
+                const keys = Object.keys(localStorage);
+                const submissions = [];
+                for (const key of keys) {
+                    if (key.startsWith('quiz_')) {
+                        const result = localStorage.getItem(key);
+                        if (result) {
+                            submissions.push(JSON.parse(result));
+                        }
+                    }
+                }
+                state.allSubmissions = submissions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            } catch (error) {
+                console.log('No submissions yet or error loading:', error);
+                state.allSubmissions = [];
+            }
+        }
+
+        function saveSubmission(submission) {
+            try {
+                localStorage.setItem(
+                    `quiz_${Date.now()}_${submission.studentName.replace(/\s/g, '_')}`,
+                    JSON.stringify(submission)
+                );
+            } catch (error) {
+                console.error('Error saving submission:', error);
+            }
+        }
+        
+        // --- Timer Functions ---
+        function clearTimer() {
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timerDisplay');
+            if (timerEl) {
+                const minutes = Math.floor(state.timeRemaining / 60);
+                const seconds = state.timeRemaining % 60;
+                timerEl.textContent = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            }
+        }
+
+        function startTimer() {
+            clearTimer(); 
+            state.timeRemaining = 120; 
+            updateTimerDisplay(); 
+
+            state.timerId = setInterval(() => {
+                state.timeRemaining--;
+                updateTimerDisplay(); 
+
+                if (state.timeRemaining <= 0) {
+                    clearTimer();
+                    submitAnswer(); 
+                }
+            }, 1000); 
+        }
+
+        // --- Render functions ---
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (!app) {
+                console.error("CRITICAL ERROR: <div id='app'></div> not found!");
+                return;
+            }
+
+            // CSS class ko dynamic banana
+            if (state.mode === 'admin') {
+                app.classList.add('admin-panel');
+            } else {
+                app.classList.remove('admin-panel');
+            }
+            
+            if (state.mode === 'home') {
+                app.innerHTML = renderHome();
+            } else if (state.mode === 'student' && state.currentQuestion < questions.length) {
+                app.innerHTML = renderQuestion();
+            } else if (state.mode === 'student') {
+                app.innerHTML = renderSuccess();
+            } else if (state.mode === 'admin-login') {
+                app.innerHTML = renderAdminLogin(); // NAYA: Login Interface Render Karein
+            } else if (state.mode === 'admin') {
+                app.innerHTML = renderAdmin();
+            }
+
+            attachEventListeners();
+        }
+
+        function renderHome() {
+            return `
+                <div class="header">
+                    <h1>📚 TypeScript Quiz</h1>
+                    <p>Apna naam daal kar test shuru karein</p>
+                </div>
+                <div class="input-group">
+                    <label>Student Ka Naam</label>
+                    <input type="text" id="studentName" placeholder="Apna naam likhen..." value="${state.studentName}">
+                </div>
+                <button class="btn btn-primary" id="startBtn" ${!state.studentName ? 'disabled' : ''}>
+                    👤 TEST SHURU KAREIN
+                </button>
+                <button class="btn btn-secondary" id="adminBtn">
+                    📋 ADMIN PANEL
+                </button>
+            `;
+        }
+
+        // Admin Login Interface
+        function renderAdminLogin() {
+            return `
+                <div class="header">
+                    <h1>🔒 Admin Login</h1>
+                    <p>Student Results dekhne ke liye login karein</p>
+                </div>
+                ${state.adminLoginError ? `<div class="error-message">${state.adminLoginError}</div>` : ''}
+                <form id="adminLoginForm">
+                    <div class="input-group">
+                        <label for="adminUsername">Username</label>
+                        <input type="text" id="adminUsername" name="adminUsername" placeholder="Username daalein" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="adminPassword">Password</label>
+                        <input type="password" id="adminPassword" name="adminPassword" placeholder="Password daalein" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        🔑 LOGIN
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="backToHomeBtn">
+                        🏠 HOME PAGE
+                    </button>
+                </form>
+            `;
+        }
+
+        function renderQuestion() {
+            const question = questions[state.currentQuestion];
+            const progress = ((state.currentQuestion + 1) / questions.length) * 100;
+
+            return `
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span>Student: ${state.studentName}</span>
+                        <span id="timerDisplay">Time Left: 2:00</span>
+                        <span>Question ${state.currentQuestion + 1} / ${questions.length}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option ${state.selectedAnswer === option ? 'selected' : ''}" data-option="${option}">
+                                <div class="radio"></div>
+                                <span>${option}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="submitBtn" ${!state.selectedAnswer ? 'disabled' : ''}>
+                    ${state.currentQuestion < questions.length - 1 ? '➡️ NEXT QUESTION' : '✅ TEST SUBMIT KAREIN'}
+                </button>
+            `;
+        }
+
+        function renderSuccess() {
+            return `
+                <div class="success-screen">
+                    <div class="success-icon">✓</div>
+                    <h2>Mubarak Ho!</h2>
+                    <p>Aapka test successfully submit ho gaya hai</p>
+                    <div style="background: #f0f3ff; padding: 30px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #4e54c820;">
+                        <p style="font-weight: 600; color: #4e54c8; margin-bottom: 10px; font-size: 1.1em;">Thank you, ${state.studentName}!</p>
+                        <p style="color: #666;">Aapke results admin check kar ke batayenge</p>
+                    </div>
+                    <button class="btn btn-secondary" id="homeBtn">🏠 HOME PAGE</button>
+                </div>
+            `;
+        }
+
+        function renderAdmin() {
+            return `
+                <div class="admin-header">
+                    <h1 style="color: #4e54c8;">📊 Admin Panel</h1>
+                    <button class="btn btn-secondary" id="logoutAdminBtn" style="width: auto; margin: 0;">🚪 ADMIN LOGOUT</button>
+                </div>
+                <h2 style="color: #333; margin-bottom: 20px;">All Test Submissions (${state.allSubmissions.length})</h2>
+                ${state.allSubmissions.length === 0 ? `
+                    <div class="empty-state">
+                        <div style="font-size: 60px; margin-bottom: 20px;">📝</div>
+                        <p>Abhi tak koi test submit nahi hua</p>
+                    </div>
+                ` : state.allSubmissions.map((submission, idx) => `
+                    <div class="submission-card">
+                        <div class="submission-header">
+                            <div>
+                                <div class="student-name">${submission.studentName}</div>
+                                <div class="timestamp">Submitted: ${new Date(submission.timestamp).toLocaleString('en-GB')}</div>
+                            </div>
+                            <div class="score">
+                                <div class="score-number">${submission.score}/${submission.total}</div>
+                                <div class="score-label">Final Score</div>
+                            </div>
+                        </div>
+                        <button class="toggle-details" onclick="window.toggleDetails(${idx})">View All Answers</button>
+                        <div class="answer-details hidden" id="details-${idx}">
+                            ${submission.answers.map((answer, i) => `
+                                <div class="answer-item" style="border-left-color: ${answer.selected === answer.correct ? '#28a745' : '#dc3545'}">
+                                    <div class="answer-question">Q${i + 1}: ${answer.question}</div>
+                                    <div class="answer-info">
+                                        <span class="${answer.selected === answer.correct ? 'correct' : 'incorrect'}">
+                                            Selected: ${answer.selected || 'N/A (Time Up)'}
+                                        </span>
+                                        ${answer.selected !== answer.correct ? `
+                                            <span class="correct">Correct: ${answer.correct}</span>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Event listeners
+        function attachEventListeners() {
+            const startBtn = document.getElementById('startBtn');
+            const adminBtn = document.getElementById('adminBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const homeBtn = document.getElementById('homeBtn');
+            const studentNameInput = document.getElementById('studentName');
+            const options = document.querySelectorAll('.option');
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+            const backToHomeBtn = document.getElementById('backToHomeBtn');
+
+            if (startBtn) {
+                startBtn.addEventListener('click', startTest);
+            }
+
+            if (adminBtn) {
+                adminBtn.addEventListener('click', () => {
+                    clearTimer(); 
+                    if (state.isAdminLoggedIn) {
+                        state.mode = 'admin';
+                        loadSubmissions();
+                    } else {
+                        state.mode = 'admin-login'; 
+                    }
+                    state.adminLoginError = ''; 
+                    render();
+                });
+            }
+
+            // Login Form Submit Event
+            if (adminLoginForm) {
+                adminLoginForm.addEventListener('submit', handleAdminLogin);
+            }
+            
+            // Back to Home button from Login screen
+            if (backToHomeBtn) {
+                backToHomeBtn.addEventListener('click', resetTest);
+            }
+
+            if (logoutAdminBtn) {
+                logoutAdminBtn.addEventListener('click', () => {
+                    state.isAdminLoggedIn = false;
+                    resetTest();
+                });
+            }
+
+            if (submitBtn) {
+                submitBtn.addEventListener('click', submitAnswer);
+            }
+
+            if (homeBtn) {
+                homeBtn.addEventListener('click', resetTest);
+            }
+
+            if (studentNameInput) {
+                studentNameInput.addEventListener('input', (e) => {
+                    state.studentName = e.target.value.trim();
+                    render();
+                });
+                studentNameInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && state.studentName) {
+                        startTest();
+                    }
+                });
+            }
+
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    state.selectedAnswer = option.dataset.option;
+                    render();
+                });
+            });
+        }
+
+        // Admin Login Handler
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('adminUsername').value;
+            const passwordInput = document.getElementById('adminPassword').value;
+
+            if (usernameInput === ADMIN_USERNAME && passwordInput === ADMIN_PASSWORD) {
+                state.isAdminLoggedIn = true;
+                state.mode = 'admin';
+                state.adminLoginError = '';
+                loadSubmissions();
+            } else {
+                state.adminLoginError = 'Incorrect Username or Password. Please try again.';
+            }
+            render();
+        }
+
+        // Yeh function global hona zaroori hai taake HTML (onclick) isko call kar sake
+        window.toggleDetails = function(idx) {
+            const details = document.getElementById(`details-${idx}`);
+            const button = event.target;
+            
+            details.classList.toggle('hidden');
+            
+            if (details.classList.contains('hidden')) {
+                button.textContent = 'View All Answers';
+            } else {
+                button.textContent = 'Hide Answers';
+            }
+        }
+
+        // Main functions
+        function startTest() {
+            if (state.studentName) {
+                state.mode = 'student';
+                state.currentQuestion = 0;
+                state.answers = [];
+                state.selectedAnswer = '';
+                render(); 
+                startTimer(); 
+            }
+        }
+
+        function submitAnswer() {
+            if (!state.selectedAnswer && state.timeRemaining > 0) return;
+
+            clearTimer(); 
+            
+            const question = questions[state.currentQuestion];
+            state.answers.push({
+                questionId: question.id,
+                question: question.question,
+                selected: state.selectedAnswer, 
+                correct: question.correct
+            });
+
+            if (state.currentQuestion < questions.length - 1) {
+                state.currentQuestion++;
+                state.selectedAnswer = '';
+                render(); 
+                startTimer(); 
+            } else {
+                // Test complete
+                const submission = {
+                    studentName: state.studentName,
+                    timestamp: new Date().toISOString(),
+                    answers: state.answers,
+                    score: state.answers.filter(a => a.selected === a.correct).length,
+                    total: questions.length
+                };
+                
+                saveSubmission(submission); 
+                
+                state.currentQuestion++; 
+                
+                render(); 
+            }
+        }
+
+        function resetTest() {
+            clearTimer(); 
+            state.mode = 'home';
+            state.currentQuestion = 0;
+            state.answers = [];
+            state.selectedAnswer = '';
+            state.adminLoginError = ''; 
+            render();
+        }
+
+        // Initialize
+        render();
+    </script>
+</body>
+</html>
